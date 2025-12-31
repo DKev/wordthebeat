@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音频测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            text-align: center;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 16px;
+            margin: 10px;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .status {
+            margin: 20px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>音频测试页面</h1>
+    <div class="status" id="status">点击按钮测试音频</div>
+    
+    <button onclick="testMetronome()">测试节拍音效 (metronome.mp3)</button>
+    <button onclick="testBlock()">测试提示音效 (block.mp3)</button>
+    <button onclick="testBPM(80)">测试 80 BPM</button>
+    <button onclick="testBPM(100)">测试 100 BPM</button>
+    <button onclick="testBPM(120)">测试 120 BPM</button>
+    
+    <script>
+        let beatAudio = null;
+        let blockAudio = null;
+        let beatInterval = null;
+        
+        function initAudio() {
+            try {
+                beatAudio = new Audio('sounds/metronome.mp3');
+                beatAudio.volume = 0.6;
+                beatAudio.preload = 'auto';
+                
+                blockAudio = new Audio('sounds/block.mp3');
+                blockAudio.volume = 0.6;
+                blockAudio.preload = 'auto';
+                
+                document.getElementById('status').textContent = '音频已加载';
+            } catch (e) {
+                document.getElementById('status').textContent = '音频加载失败: ' + e.message;
+            }
+        }
+        
+        function testMetronome() {
+            if (!beatAudio) initAudio();
+            if (beatAudio) {
+                beatAudio.currentTime = 0;
+                beatAudio.play().then(() => {
+                    document.getElementById('status').textContent = '节拍音效播放成功';
+                }).catch(e => {
+                    document.getElementById('status').textContent = '播放失败: ' + e.message;
+                });
+            }
+        }
+        
+        function testBlock() {
+            if (!blockAudio) initAudio();
+            if (blockAudio) {
+                blockAudio.currentTime = 0;
+                blockAudio.play().then(() => {
+                    document.getElementById('status').textContent = '提示音效播放成功';
+                }).catch(e => {
+                    document.getElementById('status').textContent = '播放失败: ' + e.message;
+                });
+            }
+        }
+        
+        function testBPM(bpm) {
+            if (!beatAudio) initAudio();
+            if (beatInterval) {
+                clearInterval(beatInterval);
+            }
+            
+            const interval = 60000 / bpm;
+            let count = 0;
+            
+            document.getElementById('status').textContent = `开始播放 ${bpm} BPM (${interval}ms间隔)`;
+            
+            beatInterval = setInterval(() => {
+                if (beatAudio) {
+                    beatAudio.currentTime = 0;
+                    beatAudio.play().catch(e => {
+                        console.log('播放错误:', e);
+                    });
+                }
+                count++;
+                document.getElementById('status').textContent = `${bpm} BPM - 已播放 ${count} 次`;
+                
+                if (count >= 10) {
+                    clearInterval(beatInterval);
+                    beatInterval = null;
+                    document.getElementById('status').textContent = `${bpm} BPM 测试完成 (播放了10次)`;
+                }
+            }, interval);
+        }
+        
+        // 页面加载时初始化
+        window.addEventListener('DOMContentLoaded', initAudio);
+    </script>
+</body>
+</html>
+

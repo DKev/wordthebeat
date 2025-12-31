@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word The Beat - 游戏</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header-top">
+            <div class="beat-speaker" id="beatSpeaker">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                <div class="beat-waves" id="beatWaves">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+            <div class="header-center">
+                <div class="player-text">Player <span id="currentPlayer">1</span></div>
+                <div class="progress-text">Round <span id="currentRound">1</span>/<span id="totalRounds">4</span></div>
+            </div>
+            <!-- 右上角菜单按钮 -->
+            <button class="menu-btn" id="menuBtn" onclick="toggleMenu()">
+                <img src="images/pause.png" alt="暂停" class="menu-btn-icon">
+            </button>
+        </div>
+
+        <div class="cards-grid" id="cardsGrid">
+            <!-- 卡片将通过JavaScript动态生成 -->
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px; color: #666; font-size: 0.9em;">
+            <p>BPM: <span id="currentBPM">100</span>% | Sound: <span id="currentSound">Metronome</span></p>
+        </div>
+    </div>
+    
+    <!-- 暂停菜单弹窗 -->
+    <div class="pause-overlay" id="pauseOverlay" style="display: none;">
+        <div class="pause-content">
+            <h3>Game Paused</h3>
+            <div class="pause-menu">
+                <button class="menu-item-btn" onclick="resumeGame()">
+                    <span>Resume</span>
+                </button>
+                <button class="menu-item-btn" onclick="restartGame()">
+                    <span>Restart</span>
+                </button>
+                <button class="menu-item-btn" onclick="goToHome()">
+                    <span>Home</span>
+                </button>
+                <div class="menu-item-setting">
+                    <label>Volume</label>
+                    <input type="range" id="volumeSlider" min="0" max="100" value="70" oninput="changeVolume(this.value)">
+                    <span id="volumeValue">70%</span>
+                </div>
+                <div class="menu-item-setting">
+                    <label>Vibration</label>
+                    <label class="switch">
+                        <input type="checkbox" id="vibrationToggle" onchange="toggleVibration(this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 游戏结束界面（移到game-container外面，避免被blur影响） -->
+    <div class="game-end-overlay" id="gameEndOverlay" style="display: none;">
+        <div class="end-content">
+            <h2 id="endMessage">Well Done!</h2>
+            <div class="end-buttons">
+                <button class="btn btn-primary" onclick="playAgain()">Play Again</button>
+                <button class="btn btn-secondary" onclick="goToHome()">Home</button>
+            </div>
+        </div>
+    </div>
+    <script src="game.js"></script>
+</body>
+</html>
+
